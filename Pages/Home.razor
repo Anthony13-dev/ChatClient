@@ -1,0 +1,54 @@
+﻿@* @page "/"
+
+<PageTitle>Home</PageTitle>
+
+<h1>Hello, world!</h1>
+
+Welcome to your new app.
+ *@
+
+@page "/"
+@inject AppState S
+
+<h3>Blazor Chat</h3>
+<div class="box">
+    <div class="row">
+        <input @bind="username" placeholder="username" />
+        <input @bind="password" placeholder="password" type="password" />
+        <button @onclick="Register">Register</button>
+        <button @onclick="Login">Login</button>
+    </div>
+    <div class="row">
+        <button @onclick="Connect">Connect WS</button>
+        <button @onclick="Backlog">Fetch Backlog</button>
+    </div>
+
+
+    <div class="row">
+        <input type="number" @bind="toId" placeholder="toUserId" />
+        <input @bind="text" placeholder="message" />
+        <button @onclick="Send">Send</button>
+    </div>
+
+
+    <div class="log box">
+        @foreach (var m in S.Messages.OrderBy(m => m.Ts))
+        {
+            <div><b>@m.From</b>: @m.Text <small>(@m.Id)</small></div>
+        }
+    </div>
+</div>
+
+@code {
+    string username = "", password = "", text = ""; int toId;
+
+
+    protected override void OnInitialized() => S.StateHasChanged = StateHasChanged;
+
+
+    async Task Register() => await S.Register(username, password);
+    async Task Login() => await S.Login(username, password);
+    async Task Connect() => await S.ConnectWs();
+    async Task Backlog() => await S.FetchBacklog();
+    async Task Send() { await S.Send(toId, text); text = string.Empty; }
+}
